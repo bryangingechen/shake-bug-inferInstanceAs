@@ -1,0 +1,6 @@
+name = "ShakeBug1"
+version = "0.1.0"
+defaultTargets = ["ShakeBug1"]
+
+[[lean_lib]]
+name = "ShakeBug1"
