@@ -1,9 +1,9 @@
 module
 
-public import ShakeBug1.WrapperDefs
+public import ShakeBug1.Base
 
 /-! Alternative import path -- analogous to `Mathlib.Algebra.Category.Grp.Limits`.
-    Imports WrapperDefs (providing Wrapper type through a different path than WrapperMyClass).
+    Imports Base (providing Wrapper type through a different path than WrapperMyClass).
     Provides its own functionality that Consumer needs. -/
 
 @[expose] public section

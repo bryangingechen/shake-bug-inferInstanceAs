@@ -24,19 +24,16 @@ the resolution.
 ## Module graph
 
 ```
-MyClass (class MyClass, struct MyEquiv)
-  ↑                    ↑
-TransferUtils          WrapperDefs (Wrapper type, equivWrapper)
-(MyEquiv.transferMyClass)     ↑                ↑
-  ↑                    ↑     |                |
-  WrapperMyClass ------+     |           AltUser (altHelper)
-  (instance MyClass Wrapper) |                ↑
-         ↑                   |                |
-         +----------- Consumer (inferInstanceAs) ---+
+Base (class MyClass, Wrapper type, mkWrapper, unWrapper)
+  ↑                          ↑
+WrapperMyClass           AltUser (altHelper)
+(instance MyClass Wrapper)   ↑
+         ↑                   |
+         +----------- Consumer (inferInstanceAs)
 ```
 
 Shake sees that `Consumer` references `altHelper` (from `AltUser`) and that
-`Wrapper`/`mkWrapper` are available through `AltUser → WrapperDefs`. It concludes
+`Wrapper`/`mkWrapper` are available through `AltUser → Base`. It concludes
 that `WrapperMyClass` is unnecessary. But `inferInstanceAs <| MyClass (Wrapper α)`
 resolves to `instMyClassWrapper` from `WrapperMyClass` during elaboration, and
 shake doesn't track this.
@@ -82,6 +79,20 @@ IS correctly tracked by shake — it sees the reference to `instMyClassWrapper`.
 |---|---|
 | `(inferInstance : MyClass (Wrapper Nat)).val ...` | Yes |
 | `inferInstanceAs <\| MyClass (Wrapper α)` (polymorphic) | **No** |
+
+## Further minimization: 3 files
+
+The 4-file structure above could be reduced to 3 source files by merging `AltUser`
+into `Base` (so `Base` also defines `altHelper`). This requires one structural
+change: `WrapperMyClass` must use a **non-public** `import` of `Base` instead of
+`public import`.
+
+With `import ShakeBug1.Base` (non-public) in `WrapperMyClass`, importing
+`WrapperMyClass` no longer re-exports `Base`'s definitions. `Consumer` then needs
+to explicitly import `Base` directly (in addition to `WrapperMyClass`), and shake
+concludes that `Base` covers all named references in `Consumer` — making
+`WrapperMyClass` look redundant. The `inferInstanceAs` instance resolution is still
+not tracked, so the bug fires identically.
 
 ## Mathlib context
 
