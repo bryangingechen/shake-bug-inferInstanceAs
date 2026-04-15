@@ -6,6 +6,8 @@ instance is incorrectly removed because the instance is resolved via
 
 **Toolchain:** `leanprover/lean4:v4.30.0-rc1`
 
+Prepared with Claude Code.
+
 ## The bug
 
 `lake shake` recommends removing the import of `WrapperMyClass` from
@@ -83,7 +85,7 @@ IS correctly tracked by shake — it sees the reference to `instMyClassWrapper`.
 
 ## Mathlib context
 
-This bug affects 5 files in Mathlib where `lake shake` incorrectly replaces imports:
+This bug affects 5 files in Mathlib (commit [`a4ba69c7f4bf4e323f3d0ed69b307db9ea98d558`](https://github.com/leanprover-community/mathlib4/commit/a4ba69c7f4bf4e323f3d0ed69b307db9ea98d558)) where `lake shake` incorrectly replaces imports:
 
 | Mathlib file | Missing instance |
 |---|---|
